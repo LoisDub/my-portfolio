@@ -1,11 +1,20 @@
-import { Braces, Database, Layers3 } from "lucide-react";
+import { Braces, Code, Cpu, Database, Layers3, Wrench } from "lucide-react";
 
 const skills = [
   {
     title: "The interface",
     subtitle: "FRONTEND",
     icon: Braces,
-    items: ["React 19", "Next.js", "TypeScript", "Tailwind CSS", "Three.js"],
+    items: [
+      "React 19",
+      "Next.js",
+      "TypeScript",
+      "Tailwind CSS",
+      "Three.js",
+      "HTML5",
+      "CSS3",
+      "Vite",
+    ],
   },
   {
     title: "Behind the scenes",
@@ -18,6 +27,24 @@ const skills = [
     subtitle: "INFRASTRUCTURE",
     icon: Layers3,
     items: ["Docker", "AWS Lambda / S3", "CI/CD pipelines", "Edge functions"],
+  },
+  {
+    title: "Speaking the language",
+    subtitle: "PROGRAMMING LANGUAGES",
+    icon: Code,
+    items: ["Python", "JavaScript", "C++", "PHP", "SQL", "Swift"],
+  },
+  {
+    title: "Tools of the trade",
+    subtitle: "TOOLS & TECHNOLOGIES",
+    icon: Wrench,
+    items: ["Git", "GitHub", "Linux", "OpenCV", "MediaPipe"],
+  },
+  {
+    title: "Where code meets hardware",
+    subtitle: "HARDWARE & IOT",
+    icon: Cpu,
+    items: ["ESP32-CAM", "Arduino Uno", "Sensor Integration", "Blynk Cloud"],
   },
 ];
 

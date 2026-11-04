@@ -1461,16 +1461,17 @@ svg {
 .skills-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
+  row-gap: 36px;
   margin-top: 28px;
 }
 .skill-column {
   padding: 0 32px;
   border-right: 1px solid var(--line);
 }
-.skill-column:first-child {
+.skill-column:nth-child(3n + 1) {
   padding-left: 0;
 }
-.skill-column:last-child {
+.skill-column:nth-child(3n) {
   border-right: 0;
   padding-right: 0;
 }
@@ -2555,8 +2556,8 @@ svg {
     gap: 22px;
   }
   .skill-column,
-  .skill-column:first-child,
-  .skill-column:last-child {
+  .skill-column:nth-child(3n + 1),
+  .skill-column:nth-child(3n) {
     border: 0;
     border-bottom: 1px solid var(--line);
     padding: 0 0 22px 53px;
