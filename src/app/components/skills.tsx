@@ -57,7 +57,7 @@ export default function Skills() {
       </div>
       <div className="skills-grid">
         {skills.map(({ title, subtitle, icon: Icon, items }) => (
-          <div className="skill-column" key={title}>
+          <div className="skill-column" key={title} data-reveal>
             <div className="skill-icon">
               <Icon size={21} strokeWidth={1.5} />
             </div>

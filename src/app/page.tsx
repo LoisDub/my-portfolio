@@ -12,27 +12,27 @@ export default function Home() {
         Skip to content
       </a>
       <Header />
-      <main id="main">
+      <main id="main" tabIndex={-1}>
         <Hero />
         <Work />
-        <section id="about" className="about-section section-shell">
+        <section id="about" className="about-section section-shell" tabIndex={-1}>
           <div className="section-eyebrow">
             <span>02 / A LITTLE ABOUT ME</span>
             <span className="tiny-cross">+</span>
           </div>
           <div className="about-grid">
-            <div>
+            <div data-reveal>
               <h2>
                 Curiosity drives me.
                 <br />
-                <span className="serif-accent">Craft defines my work.</span>
+                <span className="heading-muted">Craft defines my work.</span>
               </h2>
               <div className="about-signature">
                 {profile.name}
                 <span>Full Stack developer</span>
               </div>
             </div>
-            <div className="about-copy">
+            <div className="about-copy" data-reveal>
               <p>
                 I’m a developer who enjoys connecting the dots between
                 thoughtful interfaces and the systems that power them.
@@ -58,7 +58,7 @@ export default function Home() {
           </div>
           <Skills />
         </section>
-        <section id="contact" className="contact-section">
+        <section id="contact" className="contact-section" tabIndex={-1}>
           <div className="section-shell contact-inner">
             <div className="section-eyebrow">
               <span>03 / WHAT’S NEXT?</span>
@@ -67,12 +67,12 @@ export default function Home() {
               </span>
             </div>
             <div className="contact-grid">
-              <h2>
+              <h2 data-reveal>
                 Good things start
                 <br />
-                with <span className="serif-accent">a conversation.</span>
+                with <span className="heading-muted">a conversation.</span>
               </h2>
-              <div className="contact-copy">
+              <div className="contact-copy" data-reveal>
                 <p>
                   Have a project in mind, an interesting opportunity, or just
                   want to say hello? I’d love to hear from you.
@@ -80,6 +80,7 @@ export default function Home() {
                 <a
                   className="button button-light"
                   href={`mailto:${profile.email}`}
+                  data-magnetic
                 >
                   Let’s talk <ArrowUpRight size={18} />
                 </a>

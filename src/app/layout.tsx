@@ -1,6 +1,15 @@
 import type { Metadata } from "next";
-// @ts-ignore Next.js handles this CSS side-effect import during builds.
+import localFont from "next/font/local";
+import { MotionProvider } from "./components/Motion";
+import "lenis/dist/lenis.css";
 import "./globals.css";
+
+const geist = localFont({
+  src: "./fonts/Geist-Variable.woff2",
+  variable: "--font-geist",
+  weight: "100 900",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "LoisDub — Developer",
@@ -20,8 +29,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body>{children}</body>
+    <html lang="en" className={geist.variable}>
+      <body>
+        <MotionProvider>{children}</MotionProvider>
+      </body>
     </html>
   );
 }

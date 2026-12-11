@@ -1,72 +1,125 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef } from "react";
+import { Pause, Play } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import type { ProjectMedia } from "../content";
+import { useMotion } from "./Motion";
+
+type ProjectPreviewProps = {
+  media: ProjectMedia;
+  preview: string;
+  interactive?: boolean;
+  paused?: boolean;
+};
 
 export default function ProjectPreview({
   media,
+  preview,
   interactive = false,
-}: {
-  media: ProjectMedia;
-  interactive?: boolean;
-}) {
+  paused = false,
+}: ProjectPreviewProps) {
+  const { enabled } = useMotion();
   const video = useRef<HTMLVideoElement>(null);
+  const [playImage, setPlayImage] = useState<boolean | null>(null);
+  const poster = `/previews/${preview}.webp`;
+  const previewPlaying = !interactive && enabled && !paused;
+  const imagePlaying = playImage ?? enabled;
 
   useEffect(() => {
     const element = video.current;
-    if (!element || interactive) return;
+    if (!element || !previewPlaying) return;
 
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let visible = false;
     const updatePlayback = () => {
-      if (visible && !motion.matches && !document.hidden) {
-        void element.play().catch(() => {
-          // The full demo remains available with controls in the project dialog.
-        });
+      if (visible && !document.hidden) {
+        // The still frame stays available if autoplay is blocked.
+        void element.play().catch(() => {});
       } else {
         element.pause();
       }
     };
+
     const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
+      visible = entry.intersectionRatio >= 0.25;
       updatePlayback();
-    });
+    }, { threshold: 0.25 });
+
     observer.observe(element);
-    motion.addEventListener("change", updatePlayback);
     document.addEventListener("visibilitychange", updatePlayback);
     return () => {
       observer.disconnect();
-      motion.removeEventListener("change", updatePlayback);
       document.removeEventListener("visibilitychange", updatePlayback);
       element.pause();
     };
-  }, [interactive]);
+  }, [previewPlaying]);
+
+  if (interactive) {
+    return (
+      <div className="project-visual gallery-visual">
+        <div className="project-media-frame">
+          {media.type === "video" ? (
+            <video
+              className="project-media-asset"
+              src={media.src}
+              poster={poster}
+              aria-label={media.alt}
+              controls
+              muted
+              playsInline
+              preload="metadata"
+            />
+          ) : (
+            <>
+              <Image
+                className="project-media-asset"
+                src={imagePlaying ? media.src : poster}
+                alt={media.alt}
+                fill
+                unoptimized
+                sizes="(max-width: 760px) 92vw, 760px"
+              />
+              <button
+                className="media-toggle"
+                type="button"
+                aria-label={imagePlaying ? "Pause project demo" : "Play project demo"}
+                title={imagePlaying ? "Pause project demo" : "Play project demo"}
+                onClick={() => setPlayImage(!imagePlaying)}
+              >
+                {imagePlaying ? <Pause size={16} /> : <Play size={16} />}
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="project-visual project-media">
-      {media.type === "video" ? (
-        <video
-          ref={video}
-          className="project-media-asset"
-          src={media.src}
-          aria-label={media.alt}
-          muted
-          loop={!interactive}
-          playsInline
-          controls={interactive}
-          preload="metadata"
-        />
-      ) : (
+    <div className="project-visual card-visual">
+      <div className="project-media-frame" data-media-reveal>
         <Image
           className="project-media-asset"
-          src={media.src}
+          src={poster}
           alt={media.alt}
           fill
           unoptimized
-          sizes={interactive ? "(max-width: 720px) 100vw, 668px" : "(max-width: 640px) 100vw, 50vw"}
+          sizes="(max-width: 700px) 92vw, 55vw"
         />
-      )}
+        {enabled && (
+          <video
+            ref={video}
+            className="project-media-asset card-demo"
+            src={`/previews/${preview}.mp4`}
+            poster={poster}
+            muted
+            loop
+            playsInline
+            preload="none"
+            aria-hidden="true"
+          />
+        )}
+      </div>
     </div>
   );
 }

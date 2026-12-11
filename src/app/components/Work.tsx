@@ -9,27 +9,28 @@ const filters = ["All work", "Web development", "Desktop applications"] as const
 
 export default function Work() {
   const [filter, setFilter] = useState<(typeof filters)[number]>("All work");
+  const [openProject, setOpenProject] = useState<string | null>(null);
   const visibleProjects = projects.filter(
     (project) => filter === "All work" || project.category === filter,
   );
 
   return (
-    <section id="work" className="work-section section-shell">
+    <section id="work" className="work-section section-shell" tabIndex={-1}>
       <div className="section-eyebrow">
         <span>01 / SELECTED PROJECTS</span>
         <span className="tiny-cross">+</span>
       </div>
-      <div className="section-heading">
+      <div className="section-heading" data-reveal>
         <div>
           <h2>
             A few things
             <br />
-            <span className="serif-accent">I’ve put thought into.</span>
+            <span className="heading-muted">I’ve put thought into.</span>
           </h2>
         </div>
         <p>
           Web platforms, desktop apps, and connected devices.
-          <br />Explore the demos and the code behind them.
+          <br />{" "}Explore the demos and the code behind them.
         </p>
       </div>
       <div className="work-toolbar">
@@ -56,11 +57,16 @@ export default function Work() {
           {String(visibleProjects.length).padStart(2, "0")} PROJECTS
         </span>
       </div>
-      <div
-        className={`project-grid ${visibleProjects.length === 1 ? "single-project" : ""}`}
-      >
-        {visibleProjects.map((project) => (
-          <ProjectCard key={project.id} project={project} />
+      <div className="project-grid" data-count={visibleProjects.length}>
+        {projects.map((project) => (
+          <ProjectCard
+            key={project.id}
+            project={project}
+            hidden={!visibleProjects.includes(project)}
+            open={openProject === project.id}
+            previewsPaused={openProject !== null}
+            onOpenChange={setOpenProject}
+          />
         ))}
       </div>
       <a

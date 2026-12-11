@@ -1,60 +1,77 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import { ArrowUpRight, Github, X } from "lucide-react";
 import type { Project } from "../content";
 import ProjectPreview from "./ProjectPreview";
 
-export default function ProjectCard({ project }: { project: Project }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const [open, setOpen] = useState(false);
+type ProjectCardProps = {
+  project: Project;
+  hidden: boolean;
+  open: boolean;
+  previewsPaused: boolean;
+  onOpenChange: (project: string | null) => void;
+};
 
-  useEffect(() => {
-    if (!open) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = previous;
-    };
-  }, [open]);
+export default function ProjectCard({
+  project,
+  hidden,
+  open,
+  previewsPaused,
+  onOpenChange,
+}: ProjectCardProps) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
 
   return (
-    <article className={`project-card project-${project.id}`}>
-      <button
-        type="button"
-        className="project-open"
-        onClick={() => {
-          dialog.current?.showModal();
-          setOpen(true);
-        }}
-        aria-label={`View details: ${project.title}`}
-      >
-        <ProjectPreview media={project.media[0]} />
-        <span className="project-information">
-          <span className="project-label">
-            {project.number} / {project.label}
-          </span>
-          <span className="project-title-row">
-            <span className="project-title" role="heading" aria-level={3}>
+    <article className={`project-card project-${project.id}`} hidden={hidden}>
+      <div className="project-surface" data-tilt>
+        <ProjectPreview
+          media={project.media[0]}
+          preview={project.id}
+          paused={previewsPaused || hidden}
+        />
+        <div className="project-information">
+          <p className="project-label">
+            <span>{project.number}</span> / {project.label}
+          </p>
+          <h3 className="project-title">
+            <button
+              ref={trigger}
+              type="button"
+              className="project-open"
+              aria-label={`View details: ${project.title}`}
+              aria-haspopup="dialog"
+              aria-controls={`${project.id}-dialog`}
+              onClick={() => {
+                dialog.current?.showModal();
+                onOpenChange(project.id);
+              }}
+            >
               {project.title}
-            </span>
-            <span className="project-arrow">
-              <ArrowUpRight size={22} />
-            </span>
-          </span>
-          <span className="project-description">{project.description}</span>
-          <span className="project-tags">
+              <span className="project-arrow" aria-hidden="true">
+                <ArrowUpRight size={21} />
+              </span>
+            </button>
+          </h3>
+          <p className="project-description">{project.description}</p>
+          <div className="project-tags">
             {project.tags.map((tag) => (
               <span key={tag}>{tag}</span>
             ))}
-          </span>
-        </span>
-      </button>
+          </div>
+        </div>
+      </div>
       <dialog
         ref={dialog}
+        id={`${project.id}-dialog`}
         className="project-dialog"
         aria-labelledby={`${project.id}-title`}
-        onClose={() => setOpen(false)}
+        data-lenis-prevent
+        onClose={() => {
+          onOpenChange(null);
+          trigger.current?.focus({ preventScroll: true });
+        }}
         onClick={(event) => {
           if (event.target === event.currentTarget) dialog.current?.close();
         }}
@@ -74,9 +91,13 @@ export default function ProjectCard({ project }: { project: Project }) {
           </div>
           {open && (
             <div className="project-media-gallery">
-              {project.media.map((media) => (
+              {project.media.map((media, index) => (
                 <figure key={media.src}>
-                  <ProjectPreview media={media} interactive />
+                  <ProjectPreview
+                    media={media}
+                    preview={index === 0 ? project.id : `${project.id}-alternate`}
+                    interactive
+                  />
                   {project.media.length > 1 && (
                     <figcaption>{media.alt}</figcaption>
                   )}
